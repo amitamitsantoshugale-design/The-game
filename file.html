@@ -1,0 +1,135 @@
+fighter3d.html<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>3D Fighter Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+}
+#info {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: white;
+    font-family: Arial;
+}
+</style>
+</head>
+
+<body>
+
+<div id="info">
+    🥋 3D Fighter Game<br>
+    A / D = Move | Space = Punch
+</div>
+
+<!-- Three.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+// Scene
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+// Camera
+const camera = new THREE.PerspectiveCamera(
+    75, window.innerWidth/window.innerHeight, 0.1, 1000
+);
+camera.position.set(0, 5, 10);
+
+// Renderer
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Light
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(10, 20, 10);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+// Ground
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(50, 50),
+    new THREE.MeshStandardMaterial({color: 0x228B22})
+);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+// Fighter geometry
+const fighterGeo = new THREE.BoxGeometry(1, 2, 1);
+const playerMat = new THREE.MeshStandardMaterial({color: 0xff0000});
+const enemyMat = new THREE.MeshStandardMaterial({color: 0x0000ff});
+
+// Player
+const player = new THREE.Mesh(fighterGeo, playerMat);
+player.position.y = 1;
+player.position.x = -3;
+scene.add(player);
+
+// Enemy
+const enemy = new THREE.Mesh(fighterGeo, enemyMat);
+enemy.position.y = 1;
+enemy.position.x = 3;
+scene.add(enemy);
+
+// Controls
+const keys = {};
+window.addEventListener("keydown", e => keys[e.key] = true);
+window.addEventListener("keyup", e => keys[e.key] = false);
+
+// Punch animation
+let punch = false;
+let punchTime = 0;
+
+// Game loop
+function animate() {
+    requestAnimationFrame(animate);
+
+    // Player movement
+    if (keys["a"]) player.position.x -= 0.1;
+    if (keys["d"]) player.position.x += 0.1;
+
+    // Punch
+    if (keys[" "] && !punch) {
+        punch = true;
+        punchTime = 10;
+        player.scale.z = 1.5;
+    }
+
+    if (punch) {
+        punchTime--;
+        if (punchTime <= 0) {
+            punch = false;
+            player.scale.z = 1;
+        }
+    }
+
+    // Enemy AI
+    enemy.position.x += Math.sin(Date.now() * 0.002) * 0.03;
+
+    // Camera follow
+    camera.lookAt(0, 1, 0);
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// Resize
+window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>1. Touch buttons
+2. Health bar
+3. Kick & jump
+4. Better 3D fighter model
